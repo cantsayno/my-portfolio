@@ -269,13 +269,13 @@ p{text-wrap:pretty}
 .work-item.is-active{padding-left:.9rem}
 .work-item .n{color:var(--accent-d)}
 .work-item h3{font-family:var(--ff-display);font-size:clamp(1.9rem,3.4vw,3rem);line-height:1;letter-spacing:-.02em}
-.work-item .tags{grid-column:2;color:var(--ink-2);text-align:left}
+.work-item .tags{grid-column:2;color:var(--ink-2);text-align:left;line-height:1.5}
 @media (min-width:640px){
   .work-item{grid-template-columns:3rem minmax(0,1fr) auto;gap:1rem}
-  .work-item .tags{grid-column:auto;text-align:right}
+  .work-item .tags{grid-column:auto;text-align:right;max-width:11rem}
 }
 .work-stage{position:relative}
-.stage-frame{position:relative;aspect-ratio:4/4.6;border-radius:1.5rem;overflow:hidden;background:var(--paper);
+.stage-frame{position:relative;aspect-ratio:16/11;border-radius:1.5rem;overflow:hidden;background:var(--paper);
   box-shadow:0 2rem 4rem rgba(13,27,46,.12)}
 .proj-img{position:absolute;inset:0;clip-path:inset(0 0 0 0)}
 .proj-img:not(:first-child){clip-path:inset(100% 0 0 0)}
@@ -287,6 +287,9 @@ p{text-wrap:pretty}
 .stage-count .tot{color:var(--ink-2);font-size:1.25rem}
 .stage-cap{max-width:20rem;color:var(--ink-2);font-size:.95rem;text-align:right}
 .stage-cap b{display:block;color:var(--ink);font-weight:500;margin-bottom:.15rem}
+.stage-link{display:inline-block;margin-top:.9rem;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:.15rem;
+  transition:color .3s,border-color .3s}
+.stage-link:hover{color:var(--accent-d);border-color:var(--accent-d)}
 .sample{position:absolute;top:1rem;left:1rem;z-index:5;background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:.35rem .7rem}
 
 /* ============================================================
@@ -527,7 +530,7 @@ p{text-wrap:pretty}
   </section>
 
   <!-- ============================================================
-       WORK (sample projects — swap in real case studies)
+       WORK
        ============================================================ -->
   <section class="section section--sand" id="work" aria-labelledby="work-title">
     <div class="wrap">
@@ -536,27 +539,25 @@ p{text-wrap:pretty}
           <p class="sec-tag mono"><b>04</b>Selected work</p>
           <h2 class="display sec-title" id="work-title" data-lines>Projects <span class="it">&amp; builds</span></h2>
         </div>
-        <p class="sec-lede" data-fade>A look at how the pieces fit together — hover or tap a project to preview it.</p>
+        <p class="sec-lede" data-fade>Web designs and systems I have built — hover or tap a project to preview it, then open it.</p>
       </div>
 
       <div class="work-grid">
         <div class="work-list" id="work-list">
-          <button class="work-item is-active" data-title="Inventory Dashboard" data-desc="Stock, orders and reports in one place — a database-driven dashboard." aria-current="true"><span class="n mono">01</span><h3>Inventory Dashboard</h3><span class="tags mono">PHP · MySQL</span></button>
-          <button class="work-item" data-title="Responsive Landing Page" data-desc="A clean, mobile-first marketing page that looks right on every screen." aria-current="false"><span class="n mono">02</span><h3>Responsive Landing Page</h3><span class="tags mono">HTML · CSS · Bootstrap</span></button>
-          <button class="work-item" data-title="Database Schema Design" data-desc="Users, orders and products modeled with clear, sensible relationships." aria-current="false"><span class="n mono">03</span><h3>Database Schema Design</h3><span class="tags mono">MySQL</span></button>
-          <button class="work-item" data-title="PHP Order API" data-desc="Prepared queries returning clean JSON to a front-end." aria-current="false"><span class="n mono">04</span><h3>PHP Order API</h3><span class="tags mono">PHP · PDO · JSON</span></button>
+          <button class="work-item is-active" data-title="Sinoro Suits" data-desc="A bespoke menswear landing page — loader, pinned carousel with a 3D card flip, card-deck animations and a persistent header." data-type="Web design" data-url="projects/sinoro-suits/" aria-current="true"><span class="n mono">01</span><h3>Sinoro Suits</h3><span class="tags mono">Web design · HTML · CSS · JavaScript · Lenis</span></button>
+          <button class="work-item" data-title="Severin &amp; Hall" data-desc="A motion and scroll-choreography study for a fictional London tailoring house, inspired by obsidianassembly.com. Original code, layout and copy; demo content and stock photos." data-type="Design study" data-url="projects/severin-hall/" aria-current="false"><span class="n mono">02</span><h3>Severin &amp; Hall</h3><span class="tags mono">Design study · HTML · CSS · GSAP · Lenis</span></button>
+          <button class="work-item" data-title="LearnPath LMS" data-desc="A school learning-portal template with student and teacher views: lessons, quizzes, exams, a gradebook and certificates. Front-end demo only — data stays in the browser, with no database or PHP." data-type="System template" data-url="projects/learnpath/" aria-current="false"><span class="n mono">03</span><h3>LearnPath LMS</h3><span class="tags mono">System template · React · TypeScript · Vite</span></button>
         </div>
         <div class="work-stage">
           <div class="stage-frame" id="stage-frame">
-            <span class="sample mono">Sample project</span>
-            <figure class="proj-img"><img src="assets/dashboard.webp" alt="Inventory dashboard mockup with stat cards, a bar chart and an orders table" loading="eager" decoding="async"></figure>
-            <figure class="proj-img"><img src="assets/landing.webp" alt="Responsive landing page mockup with a hero and three pricing cards" loading="lazy" decoding="async"></figure>
-            <figure class="proj-img"><img src="assets/database.webp" alt="MySQL schema diagram with users, orders and products tables" loading="lazy" decoding="async"></figure>
-            <figure class="proj-img"><img src="assets/backend.webp" alt="PHP code editor showing a prepared database query and its JSON response" loading="lazy" decoding="async"></figure>
+            <span class="sample mono" id="stage-type"></span>
+            <figure class="proj-img"><img src="assets/proj-sinoro.webp" alt="Sinoro Suits landing page hero with a large &quot;Made to measure&quot; headline and an illustrated suit jacket" loading="eager" decoding="async"></figure>
+            <figure class="proj-img"><img src="assets/proj-severin.webp" alt="Severin and Hall landing page hero for a fictional London bespoke tailoring house" loading="lazy" decoding="async"></figure>
+            <figure class="proj-img"><img src="assets/proj-lms.webp" alt="LearnPath teacher dashboard with stat cards, a quiz pass-rate chart and recent activity" loading="lazy" decoding="async"></figure>
           </div>
           <div class="stage-bar">
-            <div class="stage-count" aria-live="polite"><span class="cur"><span id="stage-cur">01</span></span><span class="tot">/ 04</span></div>
-            <p class="stage-cap"><b id="stage-title"></b><span id="stage-desc"></span></p>
+            <div class="stage-count" aria-live="polite"><span class="cur"><span id="stage-cur">01</span></span><span class="tot">/ 03</span></div>
+            <p class="stage-cap"><b id="stage-title"></b><span id="stage-desc"></span><a class="stage-link mono" id="stage-link" href="#" target="_blank" rel="noopener">Open project ↗</a></p>
           </div>
         </div>
       </div>
@@ -785,7 +786,11 @@ p{text-wrap:pretty}
     const cur = $('#stage-cur'), title = $('#stage-title'), desc = $('#stage-desc');
     let active = 0;
 
-    const caption = (i) => { title.textContent = items[i].dataset.title; desc.textContent = items[i].dataset.desc; };
+    const typeEl = $('#stage-type'), linkEl = $('#stage-link');
+    const caption = (i) => {
+      title.textContent = items[i].dataset.title; desc.textContent = items[i].dataset.desc;
+      typeEl.textContent = items[i].dataset.type; linkEl.href = items[i].dataset.url;
+    };
     caption(0);
 
     function setProject(i) {
@@ -800,7 +805,7 @@ p{text-wrap:pretty}
         gsap.fromTo(next, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1, ease: 'power4.inOut' });
         gsap.fromTo($('img', next), { scale: 1.28 }, { scale: 1, duration: 1.4, ease: 'power3.out' });
         gsap.fromTo(cur, { yPercent: 100 }, { yPercent: 0, duration: 0.7, ease: 'power3.out' });
-        gsap.fromTo([title, desc], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out' });
+        gsap.fromTo([title, desc, linkEl], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: 'power3.out' });
       } else { next.style.clipPath = 'inset(0 0 0 0)'; }
       active = i;
     }

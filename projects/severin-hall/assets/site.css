@@ -1,0 +1,718 @@
+/* ============================================================
+   SEVERIN & HALL — a private tailoring house
+   Design system + layout. Motion lives in site.js (additive).
+   Nothing here hides content: the page is fully readable
+   with JS disabled or prefers-reduced-motion enabled.
+   ============================================================ */
+
+:root{
+  /* ink & ground */
+  --obsidian:#0A0A0B;
+  --coal:#111114;
+  --slate:#1A1B1F;
+  --oyster:#DEDBD2;
+  --oyster-2:#D2CEC3;
+  --bone:#F2F0EA;
+  --bone-dim:#8B897F;      /* 5.7:1 on obsidian */
+  --bone-faint:#67655F;    /* 3.4:1 — large display text only */
+  --ink:#14140F;
+  --ink-dim:#59574F;       /* 5.2:1 on oyster */
+  --ink-faint:#636057;     /* 4.6:1 on oyster */
+  /* the one accent: suit-lining claret */
+  --claret:#7A2E38;        /* 6.7:1 on oyster */
+  --claret-lt:#C25A66;     /* 4.6:1 on obsidian */
+
+  --rule-dark:rgba(242,240,234,.14);
+  --rule-light:rgba(20,20,15,.18);
+
+  --ff-display:"Cormorant Garamond",ui-serif,Georgia,"Times New Roman",serif;
+  --ff-ui:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+
+  --pad:clamp(1.25rem,4vw,3.5rem);
+  --gut:min(92vw,1480px);
+  --sect-y:clamp(5.5rem,13vh,11rem);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:auto; /* Lenis owns smooth scrolling */
+}
+
+body{
+  margin:0;
+  background:var(--obsidian);
+  color:var(--bone);
+  font-family:var(--ff-ui);
+  font-weight:300;
+  font-size:clamp(.95rem,.35vw + .85rem,1.0625rem);
+  line-height:1.62;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+img,svg{display:block;max-width:100%}
+img{height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+::selection{background:var(--claret);color:var(--bone)}
+
+/* ---------- type scale ---------- */
+
+.display{
+  font-family:var(--ff-display);
+  font-weight:300;
+  line-height:.84;
+  letter-spacing:-.022em;
+  margin:0;
+  text-wrap:balance;
+}
+.d-xl{font-size:clamp(3rem,7.9vw,8rem)}
+.d-lg{font-size:clamp(2.6rem,7vw,6.25rem)}
+.d-md{font-size:clamp(2.1rem,4.6vw,4.15rem);line-height:.94}
+.d-sm{font-size:clamp(1.6rem,2.5vw,2.4rem);line-height:1.04;letter-spacing:-.012em}
+.display em{font-style:italic;font-weight:300}
+
+/* eyebrow / catalog label */
+.label{
+  font-family:var(--ff-ui);
+  font-size:.6875rem;
+  font-weight:400;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--bone-dim);
+  margin:0;
+}
+.label--ink{color:var(--ink-dim)}
+.label .num{color:var(--claret-lt);font-variant-numeric:tabular-nums}
+.label--ink .num{color:var(--claret)}
+
+.lede{
+  font-size:clamp(1.05rem,.5vw + .95rem,1.3125rem);
+  line-height:1.55;
+  font-weight:300;
+  color:var(--bone-dim);
+  max-width:44ch;
+  margin:0;
+}
+.lede--ink{color:var(--ink-dim)}
+.body-copy{color:var(--bone-dim);max-width:52ch}
+.body-copy--ink{color:var(--ink-dim)}
+.body-copy p{margin:0 0 1em}
+.body-copy p:last-child{margin-bottom:0}
+
+/* ---------- layout ---------- */
+
+.wrap{width:var(--gut);margin-inline:auto;padding-inline:0}
+.section{position:relative;padding-block:var(--sect-y)}
+.section--light{background:var(--oyster);color:var(--ink)}
+.section--light .label{color:var(--ink-dim)}
+
+/* basting-stitch rule */
+.stitch{
+  border:0;border-top:1px dashed var(--rule-dark);
+  margin:0;height:0;
+}
+.section--light .stitch{border-top-color:var(--rule-light)}
+
+.sect-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:1.5rem;padding-block:1rem 3.25rem;
+}
+
+/* masked-line reveal wrapper: the line translates up from behind
+   this clip, so overflow never shows. JS adds .mask-line + .ln-i. */
+.mask-line{display:block;overflow:hidden;clip-path:inset(-14% 0 -14% 0)}
+.ln-i{display:block;will-change:transform}
+/* SplitText's char wrapper is a <div>; a real stylesheet rule (not
+   an inline gsap.set) keeps it inline-block even if an inline style
+   is ever cleared, e.g. by a clearProps guardrail sweep. */
+.ch{display:inline-block;will-change:transform}
+
+/* glide-parallax images are oversized inside their frame so the
+   transform never uncovers an edge. Doubled attribute selector
+   outranks the later `.parent img{height:100%}` rules. */
+[data-glide][data-glide]{
+  position:absolute;top:-9%;left:0;
+  width:100%;height:118%;
+  will-change:transform;
+}
+
+/* ---------- nav ---------- */
+
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:80;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;
+  padding:1.05rem var(--pad);
+  color:var(--bone);
+  transition:background .5s ease,backdrop-filter .5s ease,color .5s ease,padding .4s ease;
+}
+.nav.is-stuck{
+  background:rgba(10,10,11,.82);
+  backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--rule-dark);
+  padding-block:.8rem;
+}
+/* inverted over the cream sections */
+.nav.is-ink{color:var(--ink)}
+.nav.is-ink.is-stuck{
+  background:rgba(222,219,210,.86);
+  border-bottom-color:var(--rule-light);
+}
+.nav.is-ink .nav-est{color:var(--ink-dim)}
+.nav.is-ink .wordmark .amp{color:var(--claret)}
+/* .btn sets its own colour, so the inverted nav must override it */
+.nav.is-ink .btn{color:var(--ink);border-color:var(--rule-light)}
+.nav.is-ink .btn .t{transition:color .4s ease}
+.nav.is-ink .btn:hover .t,.nav.is-ink .btn:focus-visible .t{color:var(--bone)}
+.wordmark{
+  font-family:var(--ff-display);
+  font-size:clamp(1.05rem,1.35vw,1.4rem);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  font-weight:400;
+  white-space:nowrap;
+}
+.wordmark .amp{font-style:italic;color:var(--claret-lt);padding-inline:.1em}
+.nav-right{display:flex;align-items:center;gap:clamp(1rem,2.5vw,2.25rem)}
+.nav-est{color:var(--bone-dim)}
+.nav .btn{white-space:nowrap}
+.lbl-short{display:none}
+.nowrap{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+
+.btn{
+  position:relative;display:inline-flex;align-items:center;gap:.7rem;
+  padding:.92rem 1.6rem;
+  font-size:.6875rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid var(--rule-dark);
+  color:var(--bone);
+  overflow:hidden;
+  will-change:transform;
+}
+.btn .btn-fill{
+  position:absolute;inset:0;background:var(--claret);
+  transform:translateY(101%);
+  transition:transform .55s cubic-bezier(.16,1,.3,1);
+  z-index:0;
+}
+.btn span.t{position:relative;z-index:1}
+.btn:hover .btn-fill,.btn:focus-visible .btn-fill{transform:translateY(0)}
+.btn--solid{background:var(--claret);border-color:var(--claret)}
+.btn--solid .btn-fill{background:var(--bone)}
+.btn--solid:hover span.t,.btn--solid:focus-visible span.t{color:var(--ink)}
+.btn--solid span.t{transition:color .4s ease}
+.btn--ink{border-color:var(--rule-light);color:var(--ink)}
+.btn--ink:hover span.t,.btn--ink:focus-visible span.t{color:var(--bone)}
+.btn--ink span.t{transition:color .4s ease}
+.btn--lg{padding:1.15rem 2.1rem}
+.btn:focus-visible{outline:2px solid var(--claret-lt);outline-offset:3px}
+
+.link-under{
+  position:relative;font-size:.6875rem;letter-spacing:.18em;text-transform:uppercase;
+  padding-bottom:.3rem;
+}
+.link-under::after{
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+  transition:transform .5s cubic-bezier(.16,1,.3,1);
+}
+.link-under:hover::after,.link-under:focus-visible::after{transform:scaleX(1)}
+
+/* ---------- decorative thread (draw-on-scroll) ---------- */
+
+.thread{
+  position:absolute;pointer-events:none;z-index:0;
+  overflow:visible;
+}
+.thread path{
+  fill:none;
+  stroke:var(--claret-lt);
+  stroke-width:1;
+  stroke-linecap:round;
+  vector-effect:non-scaling-stroke;
+  opacity:.55;
+}
+.thread--faint path{stroke:var(--bone);opacity:.16}
+.section--light .thread path{stroke:var(--claret);opacity:.42}
+
+/* ---------- hero ---------- */
+
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:calc(var(--pad) + 4.5rem) 0 0;
+  overflow:hidden;
+}
+.hero-thread{inset:0;width:100%;height:100%}
+.hero-grid{
+  position:relative;z-index:2;
+  width:var(--gut);margin-inline:auto;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:clamp(1.5rem,4vw,4rem);align-items:end;
+  flex:1;padding-block:clamp(1rem,3vh,2rem) 0;
+}
+.hero-type{align-self:center}
+.hero-eyebrows{
+  display:flex;justify-content:space-between;gap:1rem;
+  padding-bottom:clamp(1rem,2vh,1.5rem);
+  border-bottom:1px dashed var(--rule-dark);
+  margin-bottom:clamp(1.25rem,2.6vh,2rem);
+}
+.hero-h1{margin:0}
+.hero-h1 .ln{display:block}
+.hero-h1 .ln--ital{font-style:italic;padding-left:.14em}
+.hero-lede{margin-top:clamp(1.25rem,2.6vh,1.85rem)}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;margin-top:clamp(1.35rem,2.8vh,2rem)}
+
+.hero-fig{position:relative;margin:0;align-self:end}
+.hero-fig .frame{
+  position:relative;overflow:hidden;
+  aspect-ratio:3/4;
+  background:var(--coal);
+}
+.hero-fig img{width:100%;height:100%;object-fit:cover;object-position:center 40%;
+  filter:grayscale(.2) contrast(1.08) brightness(1.14)}
+.hero-fig figcaption{
+  display:flex;justify-content:space-between;gap:1rem;
+  padding-top:.85rem;
+}
+.hero-foot{
+  position:relative;z-index:2;
+  width:var(--gut);margin-inline:auto;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.9rem 0 1.1rem;margin-top:clamp(.85rem,2.2vh,1.6rem);
+  border-top:1px dashed var(--rule-dark);
+}
+.scroll-cue{display:flex;align-items:center;gap:.7rem}
+.scroll-cue .bar{
+  display:block;width:1px;height:34px;background:var(--rule-dark);position:relative;overflow:hidden;
+}
+.scroll-cue .bar::after{
+  content:"";position:absolute;inset:0;background:var(--claret-lt);
+  animation:cue 2.4s cubic-bezier(.6,0,.4,1) infinite;
+}
+@keyframes cue{
+  0%{transform:translateY(-100%)}
+  55%,100%{transform:translateY(100%)}
+}
+
+/* ---------- manifesto (scrubbed colour reveal) ---------- */
+
+.manifesto{position:relative;overflow:hidden}
+.manifesto-body{
+  font-family:var(--ff-display);
+  font-size:clamp(1.75rem,4.6vw,4rem);
+  line-height:1.08;
+  letter-spacing:-.018em;
+  font-weight:300;
+  max-width:19ch;
+  margin:0;
+}
+.manifesto-body em{font-style:italic}
+/* scrub target: JS tweens each word from faint to full */
+.manifesto-body .w{color:var(--bone-faint);transition:none}
+.manifesto-grid{
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);
+  gap:clamp(2rem,6vw,5rem);align-items:end;
+}
+.manifesto-aside{padding-bottom:.5rem}
+
+/* ---------- curved chapter divider ---------- */
+
+.divider{position:relative;line-height:0;height:clamp(64px,8.5vw,150px)}
+.divider svg{width:100%;height:100%;display:block}
+.divider--light{background:var(--obsidian)}
+.divider--light path{fill:var(--oyster)}
+.divider--dark{background:var(--oyster)}
+.divider--dark path{fill:var(--obsidian)}
+
+/* ---------- cloth gallery (numbered sequence) ---------- */
+
+.cloth-grid{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(2rem,5vw,4.5rem);align-items:start;
+}
+.cloth-stage{position:relative}
+.cloth-frames{
+  position:relative;aspect-ratio:1;overflow:hidden;background:var(--oyster-2);
+}
+/* Default (no JS, or JS that failed): the first swatch is simply
+   visible. The stack only becomes a crossfade once the gallery has
+   initialised and added .is-live, so a script error can never leave
+   the frame empty. */
+.cloth-frames figure{
+  position:absolute;inset:0;margin:0;
+  transition:opacity .85s cubic-bezier(.16,1,.3,1),transform 1.3s cubic-bezier(.16,1,.3,1);
+}
+.cloth-frames figure:not(:first-child){opacity:0}
+.cloth-frames.is-live figure{opacity:0;transform:scale(1.06)}
+.cloth-frames.is-live figure.is-active{opacity:1;transform:scale(1)}
+.cloth-frames img{width:100%;height:100%;object-fit:cover;filter:contrast(1.04) saturate(.86)}
+
+.cloth-counter{
+  display:flex;align-items:baseline;gap:.5rem;
+  font-family:var(--ff-display);font-size:clamp(2rem,4vw,3.4rem);line-height:1;
+  padding-top:1.1rem;
+}
+.cloth-counter .now{color:var(--ink)}
+.cloth-counter .of{font-size:.4em;color:var(--ink-faint);letter-spacing:.04em}
+
+/* fixed height: while the gallery is pinned and scroll-driven,
+   swapping to a shorter/longer note must not reflow the pin */
+.cloth-info{padding-top:clamp(.5rem,2vw,2.5rem);min-height:26rem}
+.cloth-name{
+  font-family:var(--ff-display);font-size:clamp(1.9rem,3.4vw,3.1rem);
+  line-height:1.02;font-weight:300;letter-spacing:-.015em;margin:0 0 1.1rem;
+}
+.cloth-specs{list-style:none;margin:0 0 2rem;padding:0}
+.cloth-specs li{
+  display:flex;justify-content:space-between;gap:1rem;
+  padding:.72rem 0;border-top:1px dashed var(--rule-light);
+  font-size:.8125rem;
+}
+.cloth-specs li:last-child{border-bottom:1px dashed var(--rule-light)}
+.cloth-specs dt,.cloth-specs .k{
+  color:var(--ink-faint);letter-spacing:.14em;text-transform:uppercase;font-size:.6875rem;
+}
+.cloth-specs .v{color:var(--ink);text-align:right}
+
+.cloth-nav{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.cloth-arrows{display:flex;gap:.5rem}
+.cloth-arrows button{
+  width:46px;height:46px;border:1px solid var(--rule-light);
+  display:grid;place-items:center;transition:background .35s ease,color .35s ease,border-color .35s ease;
+}
+.cloth-arrows button:hover{background:var(--ink);color:var(--oyster);border-color:var(--ink)}
+.cloth-arrows button:focus-visible{outline:2px solid var(--claret);outline-offset:2px}
+.cloth-arrows svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.2;fill:none}
+.cloth-dots{display:flex;gap:.85rem;list-style:none;margin:0;padding:0}
+.cloth-dots button{
+  font-size:.625rem;letter-spacing:.1em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;padding:.35rem .1rem;position:relative;
+  transition:color .35s ease;
+}
+.cloth-dots button::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--claret);
+  transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.16,1,.3,1);
+}
+.cloth-dots button[aria-current="true"]{color:var(--ink)}
+.cloth-dots button[aria-current="true"]::after{transform:scaleX(1)}
+
+.cloth-foot{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(2rem,5vw,4.5rem);align-items:center;
+  margin-top:clamp(3rem,7vw,5.5rem);
+  padding-top:clamp(2rem,4vw,3rem);
+  border-top:1px dashed var(--rule-light);
+}
+.cloth-foot figure{margin:0;overflow:hidden;aspect-ratio:3/2;position:relative}
+.cloth-foot img{width:100%;height:100%;object-fit:cover;filter:grayscale(.55) contrast(1.05)}
+
+/* ---------- commission stages ---------- */
+
+.commission{position:relative}
+.stage-thread{
+  left:50%;top:0;height:100%;width:220px;transform:translateX(-50%);
+}
+@media (max-width:900px){.stage-thread{display:none}}
+
+.stages{position:relative;z-index:2;display:grid;gap:clamp(3.5rem,8vw,7rem)}
+.stage{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(1.5rem,5vw,5rem);align-items:start;
+}
+.stage:nth-child(even) .stage-body{order:2}
+.stage:nth-child(even) .stage-side{order:1}
+.stage-num{
+  font-family:var(--ff-display);
+  font-size:clamp(3.2rem,7vw,6.5rem);line-height:.8;font-weight:300;
+  color:var(--claret);letter-spacing:-.02em;
+  display:block;margin-bottom:.6rem;
+}
+.stage-title{
+  font-family:var(--ff-display);font-weight:300;letter-spacing:-.015em;
+  font-size:clamp(1.65rem,3vw,2.6rem);line-height:1.02;margin:0 0 1.1rem;
+}
+.stage-side{padding-top:.5rem}
+.stage-side figure{margin:0;overflow:hidden;aspect-ratio:4/3;position:relative}
+/* heavy desaturation keeps stray blues and warm woods inside the
+   charcoal / oyster / claret system */
+.stage-side img{width:100%;height:100%;object-fit:cover;
+  filter:grayscale(.68) contrast(1.07) brightness(.97)}
+.stage-meta{
+  list-style:none;margin:1.4rem 0 0;padding:0;
+  display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;
+}
+.stage-meta li{
+  font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);
+}
+
+/* ---------- the room ---------- */
+
+.room{position:relative;overflow:hidden;padding-block:0}
+.room-media{position:relative;height:clamp(480px,86svh,880px);overflow:hidden}
+.room-media img{
+  position:absolute;top:-12%;left:0;
+  width:100%;height:124%;object-fit:cover;object-position:center 26%;
+  filter:grayscale(.4) contrast(1.06) brightness(.92);
+  will-change:transform;
+}
+/* the copy sits left, so the scrim is weighted left and kept light
+   enough on the right that the photograph still reads */
+.room-media::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,rgba(10,10,11,.88) 0%,rgba(10,10,11,.6) 42%,rgba(10,10,11,.12) 78%),
+    linear-gradient(180deg,rgba(10,10,11,.55) 0%,rgba(10,10,11,0) 34%,rgba(10,10,11,.72) 100%);
+}
+.room-inner{
+  position:absolute;inset:0;z-index:3;
+  display:flex;align-items:center;
+}
+.room-copy{width:var(--gut);margin-inline:auto}
+.room-copy .display{max-width:16ch}
+.room-lede{margin-top:1.75rem}
+
+.stats{
+  width:var(--gut);margin-inline:auto;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border-top:1px dashed var(--rule-dark);
+}
+.stat{padding:clamp(1.75rem,4vw,2.75rem) 0;border-right:1px dashed var(--rule-dark)}
+.stat:last-child{border-right:0}
+.stat:not(:first-child){padding-left:clamp(1rem,3vw,2.5rem)}
+.stat-fig{
+  font-family:var(--ff-display);font-size:clamp(2.4rem,5.5vw,4.6rem);line-height:.9;
+  font-weight:300;letter-spacing:-.02em;margin:0 0 .55rem;
+}
+.stat-fig .u{font-size:.34em;letter-spacing:.14em;text-transform:uppercase;
+  font-family:var(--ff-ui);color:var(--claret-lt);padding-left:.5em;vertical-align:.55em}
+
+/* ---------- proof ---------- */
+
+.proof-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(1.75rem,4vw,3.5rem);
+}
+.quote{margin:0;display:flex;flex-direction:column;gap:1.4rem;
+  padding-top:1.5rem;border-top:1px dashed var(--rule-dark)}
+.quote blockquote{
+  margin:0;font-family:var(--ff-display);font-weight:300;
+  font-size:clamp(1.25rem,1.9vw,1.7rem);line-height:1.24;letter-spacing:-.01em;
+}
+.quote figcaption{font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim)}
+.quote figcaption .who{color:var(--bone);display:block;margin-bottom:.3rem}
+
+/* ---------- terms / offer ---------- */
+
+.terms-panel{
+  background:var(--coal);
+  border:1px solid var(--rule-dark);
+  padding:clamp(1.75rem,5vw,4.5rem);
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(2rem,5vw,5rem);
+}
+.includes{list-style:none;margin:0;padding:0;counter-reset:inc}
+.includes li{
+  counter-increment:inc;
+  display:grid;grid-template-columns:2.6rem 1fr;gap:1rem;
+  padding:1.05rem 0;border-top:1px dashed var(--rule-dark);
+  color:var(--bone);
+}
+.includes li:last-child{border-bottom:1px dashed var(--rule-dark)}
+.includes li::before{
+  content:counter(inc,decimal-leading-zero);
+  font-family:var(--ff-ui);font-size:.6875rem;letter-spacing:.1em;
+  color:var(--claret-lt);padding-top:.35em;font-variant-numeric:tabular-nums;
+}
+.includes .h{display:block}
+.includes .s{display:block;color:var(--bone-dim);font-size:.875rem;margin-top:.2rem}
+
+.price{
+  font-family:var(--ff-display);font-weight:300;letter-spacing:-.02em;
+  font-size:clamp(3rem,7vw,5.75rem);line-height:.88;margin:.4rem 0 .5rem;
+}
+.price .cur{font-size:.42em;vertical-align:.62em;color:var(--claret-lt);padding-right:.06em}
+.scarcity{
+  margin-top:2rem;padding:1.15rem 1.25rem;
+  border:1px solid rgba(168,67,79,.42);
+  background:rgba(122,46,56,.12);
+  font-size:.8125rem;line-height:1.5;color:var(--bone);
+}
+.scarcity .dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--claret-lt);margin-right:.6rem;vertical-align:.08em;
+  animation:pulse 2.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+.terms-cta{margin-top:2.25rem;display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+
+/* ---------- form ---------- */
+
+.form-grid{
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(2rem,6vw,6rem);align-items:start;
+}
+.field{position:relative;margin-bottom:1.9rem}
+.field label{
+  display:block;font-size:.625rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-dim);margin-bottom:.6rem;
+}
+.field .req{color:var(--claret)}
+.field input,.field select,.field textarea{
+  width:100%;padding:.85rem 0;
+  font-family:var(--ff-display);font-size:clamp(1.15rem,1.6vw,1.45rem);font-weight:400;
+  color:var(--ink);background:transparent;
+  border:0;border-bottom:1px solid var(--rule-light);
+  border-radius:0;
+  transition:border-color .4s ease;
+}
+.field textarea{font-size:1.0625rem;font-family:var(--ff-ui);min-height:5.5rem;resize:vertical;line-height:1.6}
+.field select{appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 49%,var(--ink) 50%),linear-gradient(-45deg,transparent 49%,var(--ink) 50%);
+  background-size:6px 6px,6px 6px;background-position:right 8px center,right 2px center;background-repeat:no-repeat}
+.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-bottom-color:var(--claret)}
+.field .bar{
+  position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--claret);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .55s cubic-bezier(.16,1,.3,1);
+}
+.field input:focus~.bar,.field select:focus~.bar,.field textarea:focus~.bar{transform:scaleX(1)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,2rem)}
+.form-note{font-size:.8125rem;color:var(--ink-dim);margin:1.5rem 0 0;max-width:42ch}
+.form-status{
+  margin-top:1.25rem;font-size:.8125rem;letter-spacing:.04em;
+  color:var(--claret);min-height:1.2em;
+}
+.form-aside .display{max-width:12ch}
+.assurances{list-style:none;margin:2.25rem 0 0;padding:0}
+.assurances li{
+  padding:.85rem 0;border-top:1px dashed var(--rule-light);
+  font-size:.8125rem;color:var(--ink-dim);
+  display:grid;grid-template-columns:1.4rem 1fr;gap:.75rem;
+}
+.assurances li:last-child{border-bottom:1px dashed var(--rule-light)}
+.assurances .tick{color:var(--claret)}
+
+/* ---------- footer ---------- */
+
+.footer{padding:clamp(3.5rem,8vw,6rem) 0 2rem;position:relative;overflow:hidden}
+.footer-mark{
+  font-family:var(--ff-display);font-weight:300;letter-spacing:.02em;
+  font-size:clamp(2.6rem,10.5vw,9rem);line-height:.86;margin:0 0 clamp(2rem,5vw,3.5rem);
+  color:var(--bone);
+}
+/* deeper claret at display size — the bright tint is only needed
+   where the accent carries small text */
+.footer-mark .amp{font-style:italic;color:#A63F4C}
+.footer-cols{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;
+  padding-top:2rem;border-top:1px dashed var(--rule-dark);
+}
+.footer-cols h3{
+  font-size:.625rem;letter-spacing:.18em;text-transform:uppercase;color:var(--bone-dim);
+  font-weight:400;margin:0 0 1rem;
+}
+.footer-cols p,.footer-cols li{font-size:.875rem;color:var(--bone-dim);margin:0 0 .45rem}
+.footer-cols ul{list-style:none;margin:0;padding:0}
+.footer-cols a:hover{color:var(--bone)}
+.footer-base{
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  margin-top:clamp(2.5rem,6vw,4rem);padding-top:1.25rem;
+  border-top:1px dashed var(--rule-dark);
+  font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-dim);
+}
+
+/* ---------- cursor ---------- */
+
+.cursor{
+  position:fixed;top:0;left:0;z-index:200;pointer-events:none;
+  width:34px;height:34px;margin:-17px 0 0 -17px;
+  border:1px solid var(--claret-lt);border-radius:50%;
+  opacity:0;
+  transition:opacity .35s ease,width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1),margin .35s cubic-bezier(.16,1,.3,1),background-color .35s ease,border-color .35s ease;
+  will-change:transform;
+}
+.cursor.is-on{opacity:1}
+.cursor.is-big{width:66px;height:66px;margin:-33px 0 0 -33px;background:rgba(168,67,79,.14)}
+@media (hover:none),(pointer:coarse){.cursor{display:none!important}}
+
+/* ---------- skip link ---------- */
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:300;
+  background:var(--claret);color:var(--bone);padding:.75rem 1.25rem;
+  font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;
+}
+.skip:focus{left:1rem;top:1rem}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width:1080px){
+  .terms-panel{grid-template-columns:1fr}
+  .proof-grid{grid-template-columns:1fr;gap:2rem}
+}
+
+@media (max-width:900px){
+  .hero{min-height:auto;padding-top:calc(var(--pad) + 5.5rem)}
+  .hero-grid{grid-template-columns:1fr;gap:2.5rem}
+  .hero-fig{max-width:min(100%,26rem)}
+  .hero-fig .frame{aspect-ratio:4/5}
+  .manifesto-grid{grid-template-columns:1fr;gap:2.5rem}
+  .manifesto-body{max-width:24ch}
+  .cloth-grid,.cloth-foot,.form-grid{grid-template-columns:1fr}
+  .stage,.stage:nth-child(even) .stage-body,.stage:nth-child(even) .stage-side{
+    grid-template-columns:1fr;order:initial;
+  }
+  .stage-side{padding-top:0}
+  .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.5rem}
+  .form-aside{order:-1}
+}
+
+@media (max-width:640px){
+  :root{--sect-y:clamp(4rem,10vh,6rem)}
+  .nav-est{display:none}
+  /* the long label wraps to two lines at this width */
+  .lbl-long{display:none}
+  .lbl-short{display:inline}
+  .hide-sm{display:none}
+  /* the hero thread's 1440x900 viewBox distorts badly when squeezed
+     into a tall narrow frame, and it crosses the copy */
+  .hero-thread{display:none}
+  .sect-head{flex-direction:column;gap:.5rem;padding-bottom:2.25rem}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px dashed var(--rule-dark);padding-block:1.35rem}
+  .stat:last-child{border-bottom:0}
+  .stat:not(:first-child){padding-left:0}
+  .field-row{grid-template-columns:1fr;gap:0}
+  .hero-foot{flex-direction:column;align-items:flex-start;gap:.85rem}
+  .cloth-nav{gap:1rem}
+  .footer-cols{grid-template-columns:1fr}
+  .btn{padding:.85rem 1.25rem;font-size:.625rem}
+}
+
+/* ============================================================
+   REDUCED MOTION — everything static and fully visible
+   ============================================================ */
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
+  .cursor{display:none!important}
+  .scroll-cue .bar::after{animation:none;transform:none}
+  .cloth-frames figure{transition:opacity .001ms}
+  .manifesto-body .w{color:var(--bone)!important}
+  .thread path{opacity:.3}
+  /* no parallax: images sit flush in their frames */
+  .room-media img,[data-glide]{top:0;height:100%;transform:none!important}
+}
